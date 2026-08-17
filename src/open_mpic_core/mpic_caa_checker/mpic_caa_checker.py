@@ -320,8 +320,10 @@ class MpicCaaChecker:
         """
         if accounturi_values is None:
             return True, []
-        # per the RFC 8659 grammar, parameter tags are matched case-sensitively (unlike property tags)
-        accounturis = [value for tag, value in parameter_pairs if tag == ACCOUNTURI_PARAMETER_TAG]
+        # RFC 8659 leaves the matching of parameter tags unspecified (its section 4.1 case-insensitivity rule
+        # covers Property Tags only). Parameter tags are matched case-insensitively as a safety choice: treating a
+        # differently-cased parameter tag as unrecognized would drop a restriction the subscriber clearly intended.
+        accounturis = [value for tag, value in parameter_pairs if tag.lower() == ACCOUNTURI_PARAMETER_TAG]
         if len(accounturis) == 0:
             # a property without an accounturi parameter matches any account (RFC 8657 section 3)
             return True, []
@@ -348,7 +350,8 @@ class MpicCaaChecker:
         """
         if validation_methods is None:
             return True, []
-        parameter_values = [value for tag, value in parameter_pairs if tag == VALIDATIONMETHODS_PARAMETER_TAG]
+        # tags matched case-insensitively as a safety choice; see the comment in evaluate_accounturi_parameter
+        parameter_values = [value for tag, value in parameter_pairs if tag.lower() == VALIDATIONMETHODS_PARAMETER_TAG]
         if len(parameter_values) == 0:
             # a property without a validationmethods parameter is satisfied by any validation method
             return True, []
